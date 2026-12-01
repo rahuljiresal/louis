@@ -1,3 +1,5 @@
+import type { SearchProvider } from '#shared/searchProviders'
+
 export interface YoutubeVideo {
   id: string
   title: string
@@ -10,6 +12,7 @@ export interface YoutubeVideo {
   durationSeconds?: number
   artist?: string
   album?: string
+  youtubeProvider?: SearchProvider
   description?: string
 }
 

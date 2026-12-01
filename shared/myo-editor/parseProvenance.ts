@@ -1,10 +1,12 @@
 import type { ProvenanceTrackEntry, TrackSplit, YotoCardsManifest } from './types.ts'
 import { YOTO_CARDS_CONTENT_VERSION } from './types.ts'
 import { isValidTrackSplit } from './splitTrack.ts'
+import { isSearchProvider } from '../searchProviders.ts'
 
 interface NotePayload {
   yotoCards?: {
     version?: number
+    trackCount?: number
     tracks?: ProvenanceTrackEntry[]
   }
 }
@@ -42,6 +44,9 @@ export function parseProvenance(
 
   return {
     version: yotoCards.version,
+    ...(Number.isSafeInteger(yotoCards.trackCount) && yotoCards.trackCount! >= tracks.length
+      ? { trackCount: yotoCards.trackCount }
+      : {}),
     tracks,
   }
 }
@@ -58,6 +63,10 @@ function isValidProvenanceEntry(entry: unknown): entry is ProvenanceTrackEntry {
 }
 
 function normalizeProvenanceEntry(entry: ProvenanceTrackEntry): ProvenanceTrackEntry {
+  if (!isSearchProvider(entry.youtubeProvider)) {
+    const { youtubeProvider: _ignored, ...rest } = entry
+    entry = rest
+  }
   const split = isValidTrackSplit(entry.split) ? entry.split : undefined
   if (!split) {
     const { split: _ignored, ...rest } = entry
@@ -85,13 +94,14 @@ export function buildManifestLookup(
 /**
  * Chapter keys are reindexed on save (01, 02, …). A stale metadata note still
  * maps old keys (e.g. deleted track 01:01) onto the new first chapter.
- * Only apply the manifest when its row count matches the card.
+ * New manifests record all card rows, including native uploads with no YouTube
+ * entry. Legacy manifests conservatively require every card row to have an entry.
  */
 export function buildManifestLookupForCard(
   manifest: YotoCardsManifest | null,
   trackCount: number,
 ): Map<string, ProvenanceTrackEntry> {
-  if (!manifest || manifest.tracks.length !== trackCount) {
+  if (!manifest || (manifest.trackCount ?? manifest.tracks.length) !== trackCount) {
     return new Map()
   }
   return buildManifestLookup(manifest)
@@ -103,12 +113,15 @@ export function buildProvenance(
     trackKey: string
     title: string
     youtubeId: string
+    youtubeProvider?: ProvenanceTrackEntry['youtubeProvider']
     split?: TrackSplit
   }>,
+  trackCount?: number,
 ): { note: string; contentVersion: string } {
   const payload = {
     yotoCards: {
       version: 1,
+      ...(trackCount !== undefined ? { trackCount } : {}),
       tracks: tracks.map((track) => {
         const entry: ProvenanceTrackEntry = {
           chapterKey: track.chapterKey,
@@ -118,6 +131,9 @@ export function buildProvenance(
         }
         if (track.split && isValidTrackSplit(track.split)) {
           entry.split = track.split
+        }
+        if (isSearchProvider(track.youtubeProvider)) {
+          entry.youtubeProvider = track.youtubeProvider
         }
         return entry
       }),

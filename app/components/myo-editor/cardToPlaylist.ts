@@ -7,6 +7,8 @@ import { mediaIdFromIcon16x16, resolveTrackIcon } from '#shared/myo-editor/track
 import { flattenCardTracks } from '#shared/myo-editor/trackLookup'
 import { toYotoTrackReuseSnapshot } from '#shared/myo-editor/yotoTrackPayload'
 import { sanitizeSplitGrouping } from '#shared/myo-editor/splitTrack'
+import type { ProvenanceTrackEntry } from '#shared/myo-editor/types'
+import { youtubeProviderForUrl } from '#shared/myo-editor/youtubeSource'
 
 const SOURCE_LABELS: Record<TrackSource, string> = {
   'app-youtube': 'YouTube',
@@ -22,7 +24,7 @@ export function yotoTrackId(chapterKey: string, trackKey: string): string {
 
 function classifyTrack(
   track: YotoTrack,
-  manifestLookup: Map<string, { youtubeId: string; title: string; split?: ClassifiedTrack['split'] }>,
+  manifestLookup: Map<string, ProvenanceTrackEntry>,
 ): ClassifiedTrack {
   const manifestEntry = manifestLookup.get(`${track.chapterKey}:${track.trackKey}`)
   if (manifestEntry) {
@@ -30,6 +32,7 @@ function classifyTrack(
       ...track,
       source: 'app-youtube',
       youtubeId: manifestEntry.youtubeId,
+      youtubeProvider: manifestEntry.youtubeProvider,
       title: manifestEntry.title || track.title,
       split: manifestEntry.split,
     }
@@ -41,6 +44,7 @@ function classifyTrack(
       ...track,
       source: 'youtube-url',
       youtubeId,
+      youtubeProvider: youtubeProviderForUrl(track.trackUrl),
     }
   }
 
@@ -98,6 +102,7 @@ function classifiedTrackToPlaylistTrack(
     thumbnailUrl: '',
     source: track.source,
     youtubeId: track.youtubeId,
+    youtubeProvider: track.youtubeProvider,
     chapterKey: track.chapterKey,
     trackKey: track.trackKey,
     duration: track.duration || undefined,
