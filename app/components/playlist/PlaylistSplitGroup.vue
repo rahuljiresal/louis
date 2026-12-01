@@ -5,6 +5,7 @@ import { splitGroupSourceTitle, splitPartNumberLabel } from '#shared/myo-editor/
 import { canTrimTrack, isTrimmed } from '#shared/myo-editor/trackTrim'
 import { playlistDragId, type PlaylistDragData } from './dnd'
 import PlaylistTrackRow from './PlaylistTrackRow.vue'
+import PlaylistSourceLink from './PlaylistSourceLink.vue'
 import { TRACK_TRIM_EDITOR_KEY } from '~/composables/useTrackTrimEditor'
 
 const props = defineProps<{
@@ -87,6 +88,7 @@ function onTrim() {
         <span /><span /><span />
       </button>
       <h3 class="type-title-sm font-maru-medium line-clamp-2 min-w-0 flex-1">{{ sourceTitle }}</h3>
+      <PlaylistSourceLink :track="firstTrack" />
       <button
         v-if="canTrim"
         type="button"
@@ -123,6 +125,7 @@ function onTrim() {
         :part-label="partLabel(track)"
         hide-remove
         hide-trim
+        hide-source
       />
     </div>
   </li>

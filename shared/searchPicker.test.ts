@@ -15,6 +15,7 @@ registerHooks({
 })
 Object.assign(globalThis, { ref, computed, watch, onScopeDispose })
 const { useYoutubePicker } = await import('../app/components/youtube-picker/useYoutubePicker.ts')
+const { pickerVideoToPlaylistTracks } = await import('../app/components/playlist/types.ts')
 
 type Request = {
   url: string
@@ -77,6 +78,8 @@ describe('search source switching', () => {
     h.requests[0]!.resolve({ items: [song('aaaaaaaaaaa')], nextPageToken: 'old-token' })
     await oldSearch
     assert.deepEqual(h.picker.results.value.map(item => item.id), ['bbbbbbbbbbb'])
+    assert.equal(h.picker.results.value[0]?.youtubeProvider, 'youtube-music')
+    assert.equal(pickerVideoToPlaylistTracks(h.picker.results.value[0]!)[0]?.youtubeProvider, 'youtube-music')
     assert.equal(h.picker.nextPageToken.value, undefined)
     assert.equal(h.picker.status.value, 'idle')
   })
@@ -107,6 +110,7 @@ describe('search source switching', () => {
     h.requests[3]!.resolve({ items: [song('bbbbbbbbbbb'), song('ccccccccccc')] })
     await newMore
     assert.deepEqual(h.picker.results.value.map(item => item.id), ['bbbbbbbbbbb', 'ccccccccccc'])
+    assert.deepEqual(h.picker.results.value.map(item => item.youtubeProvider), ['youtube-music', 'youtube-music'])
   })
 
   it('opens pasted music links directly and leaves them intact when changing the search source', async (t) => {
@@ -124,5 +128,26 @@ describe('search source switching', () => {
     await opening
     assert.equal(h.picker.searchSource.value, 'video')
     assert.equal(h.picker.results.value[0]?.id, 'aaaaaaaaaaa')
+    assert.equal(h.picker.results.value[0]?.youtubeProvider, 'youtube-music')
+  })
+
+  it('retains the pasted playlist service across pagination regardless of the search setting', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const h = harness()
+    t.after(() => h.scope.stop())
+    h.picker.query.value = 'https://music.youtube.com/playlist?list=PLabcdefghijk'
+    const opening = h.picker.search()
+    const item = (id: string, position: number) => ({
+      ...song(id), videoId: id, playlistItemId: id, position, available: true,
+    })
+    h.requests[0]!.resolve({ items: [item('aaaaaaaaaaa', 0)], nextPageToken: 'page2' })
+    await flush()
+    t.mock.timers.tick(2500)
+    await opening
+    const more = h.picker.loadMore()
+    h.requests[1]!.resolve({ items: [item('bbbbbbbbbbb', 1)] })
+    await more
+    assert.equal(h.provider.value, 'youtube')
+    assert.deepEqual(h.picker.results.value.map(item => item.youtubeProvider), ['youtube-music', 'youtube-music'])
   })
 })

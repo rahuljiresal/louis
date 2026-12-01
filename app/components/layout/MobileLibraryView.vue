@@ -10,6 +10,7 @@ import type { PlaylistArtworkSpec } from '#shared/myo-editor/playlistArtwork'
 import { movePlaylistBlock, playlistBlocks, removeTrackOrGroup, trackIndexForBlock, blockIndexForTrack, splitGroupSourceTitle, splitPartNumberLabel, splitTrackAccessibleName } from '#shared/myo-editor/splitTrack'
 import PlaylistSaveProgress from '~/components/playlist/PlaylistSaveProgress.vue'
 import PlaylistEmptyState from '~/components/playlist/PlaylistEmptyState.vue'
+import PlaylistSourceLink from '~/components/playlist/PlaylistSourceLink.vue'
 import MobilePlaylistCapacity from '~/components/playlist/MobilePlaylistCapacity.vue'
 import Tray from '~/components/ui/Tray.vue'
 import {
@@ -754,6 +755,7 @@ onMounted(() => {
               <h3 class="mobile-card-track__title font-maru-medium line-clamp-2 text-pretty min-w-0 flex-1">
                 {{ splitGroupSourceTitle(block.tracks[0]!.title) }}
               </h3>
+              <PlaylistSourceLink :track="block.tracks[0]!" />
               <button
                 v-if="canTrimTrack(block.tracks[0]!)"
                 type="button"
@@ -825,21 +827,26 @@ onMounted(() => {
                   </template>
                 </div>
 
-                <button
+                <div
                   v-if="block.kind !== 'split'"
-                  type="button"
-                  class="mobile-card-track__menu"
-                  :disabled="tracksLocked"
-                  :aria-label="`Track menu for ${track.title}`"
-                  :aria-expanded="trackMenuIndex === playlist.findIndex(item => item.id === track.id)"
-                  aria-haspopup="dialog"
-                  @click="openTrackMenu(playlist.findIndex(item => item.id === track.id))"
+                  class="mobile-card-track__actions flex items-center gap-2"
                 >
-                  <MaruEmoji
-                    name="CardFileBox"
-                    :size-rem="1.35"
-                  />
-                </button>
+                  <PlaylistSourceLink :track="track" />
+                  <button
+                    type="button"
+                    class="mobile-card-track__menu"
+                    :disabled="tracksLocked"
+                    :aria-label="`Track menu for ${track.title}`"
+                    :aria-expanded="trackMenuIndex === playlist.findIndex(item => item.id === track.id)"
+                    aria-haspopup="dialog"
+                    @click="openTrackMenu(playlist.findIndex(item => item.id === track.id))"
+                  >
+                    <MaruEmoji
+                      name="CardFileBox"
+                      :size-rem="1.35"
+                    />
+                  </button>
+                </div>
               </div>
             </template>
           </li>

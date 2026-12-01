@@ -15,6 +15,7 @@ import {
 } from '#shared/myo-editor/youtubeUrl'
 import { videosToPlaylistTracks } from '~/components/playlist/types'
 import { appendSearchResults } from '#shared/searchProviders'
+import { youtubeProviderForUrl } from '#shared/myo-editor/youtubeSource'
 
 const MIN_SEARCH_LOADING_MS = 2000
 
@@ -152,7 +153,7 @@ export function useYoutubePicker(maxResults = 12) {
 
       const mapped = mapPlaylistImportItems(data.items)
       playlistSummary.value = data.playlist ?? null
-      results.value = mapped.videos
+      results.value = mapped.videos.map(video => ({ ...video, youtubeProvider: youtubeProviderForUrl(q) }))
       skippedUnavailable.value = mapped.skippedUnavailable
       skippedMissingDuration.value = mapped.skippedMissingDuration
       nextPageToken.value = data.nextPageToken
@@ -183,7 +184,9 @@ export function useYoutubePicker(maxResults = 12) {
       const data = await fetchPlaylistPage(playlistId, token)
       if (generation !== searchGeneration) return
       const mapped = mapPlaylistImportItems(data.items)
-      results.value = [...results.value, ...mapped.videos]
+      results.value = [...results.value, ...mapped.videos.map(video => ({
+        ...video, youtubeProvider: youtubeProviderForUrl(submittedQuery.value),
+      }))]
       skippedUnavailable.value += mapped.skippedUnavailable
       skippedMissingDuration.value += mapped.skippedMissingDuration
       nextPageToken.value = data.nextPageToken
@@ -241,6 +244,7 @@ export function useYoutubePicker(maxResults = 12) {
         publishedAt: item.publishedAt,
         duration: item.duration,
         durationSeconds: item.durationSeconds,
+        youtubeProvider: youtubeProviderForUrl(q),
       }
       results.value = [summary]
       precheckImportable([summary], true)
@@ -301,7 +305,9 @@ export function useYoutubePicker(maxResults = 12) {
       })
       if (generation !== searchGeneration) return
 
-      const items = listableYoutubeSearchResults(data.items)
+      const items = listableYoutubeSearchResults(data.items).map(video => ({
+        ...video, youtubeProvider: youtubeProviderForUrl(q),
+      }))
       channelSummary.value = data.channel
       activeChannelId.value = data.channel.id
       results.value = items
@@ -332,7 +338,9 @@ export function useYoutubePicker(maxResults = 12) {
     try {
       const data = await fetchChannelPage({ channelId, pageToken: token })
       if (generation !== searchGeneration) return
-      const items = listableYoutubeSearchResults(data.items)
+      const items = listableYoutubeSearchResults(data.items).map(video => ({
+        ...video, youtubeProvider: youtubeProviderForUrl(submittedQuery.value),
+      }))
       results.value = [...results.value, ...items]
       nextPageToken.value = data.nextPageToken
       if (data.channel) channelSummary.value = data.channel
@@ -399,7 +407,10 @@ export function useYoutubePicker(maxResults = 12) {
         query: { source: provider, q, maxResults, pageToken },
       })
       if (generation !== searchGeneration) return
-      results.value = appendSearchResults(pageToken ? results.value : [], listableYoutubeSearchResults(data.items))
+      const items = listableYoutubeSearchResults(data.items).map(video => ({
+        ...video, youtubeProvider: provider,
+      }))
+      results.value = appendSearchResults(pageToken ? results.value : [], items)
       nextPageToken.value = data.nextPageToken
       if (pageToken) {
         playEvent('loadMoreComplete')

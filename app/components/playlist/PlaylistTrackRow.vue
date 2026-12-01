@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PlaylistTrack } from '~/components/playlist/types'
 import TrackArtThumb from '~/components/track-art/TrackArtThumb.vue'
+import PlaylistSourceLink from './PlaylistSourceLink.vue'
 import { TRACK_ART_EDITOR_KEY } from '~/composables/useTrackArtEditor'
 import { TRACK_TRIM_EDITOR_KEY } from '~/composables/useTrackTrimEditor'
 import { formatDurationSeconds } from '#shared/myo-editor/youtubeDuration'
@@ -15,6 +16,7 @@ const props = defineProps<{
   removeLabel?: string
   hideRemove?: boolean
   hideTrim?: boolean
+  hideSource?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -81,6 +83,8 @@ const partLine = computed(() => {
         class="playlist-item__subtitle text-maru-black/75"
       >{{ track.subtitle }}</p>
     </div>
+
+    <PlaylistSourceLink v-if="!hideSource" :track="track" />
 
     <button
       v-if="canTrim && !hideTrim"
