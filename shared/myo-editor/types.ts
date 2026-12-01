@@ -1,3 +1,5 @@
+import type { SearchProvider } from '../searchProviders.ts'
+
 export type TrackSource =
   | 'app-youtube'
   | 'youtube-url'
@@ -88,6 +90,8 @@ export interface PlaylistTrack {
   thumbnailUrl: string
   source: TrackSource
   youtubeId?: string
+  /** Original YouTube service; absent on older tracks (defaults to YouTube). */
+  youtubeProvider?: SearchProvider
   chapterKey?: string
   trackKey?: string
   duration?: number
@@ -113,6 +117,7 @@ export interface ProvenanceTrackEntry {
   trackKey: string
   youtubeId: string
   title: string
+  youtubeProvider?: SearchProvider
   split?: TrackSplit
   sourceDurationSeconds?: number
   trim?: PlaylistTrack['trim']

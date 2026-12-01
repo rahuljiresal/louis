@@ -7,10 +7,12 @@ import { mediaIdFromIcon16x16, resolveTrackIcon } from './trackArt.ts'
 import { flattenCardTracks } from './trackLookup.ts'
 import { toYotoTrackReuseSnapshot } from './yotoTrackPayload.ts'
 import { sanitizeSplitGrouping } from './splitTrack.ts'
+import { youtubeProviderForUrl } from './youtubeSource.ts'
 
 type ClassifiedTrack = YotoTrackDetail & {
   source: TrackSource
   youtubeId?: string
+  youtubeProvider?: PlaylistTrack['youtubeProvider']
   split?: PlaylistTrack['split']
   trim?: PlaylistTrack['trim']
   sourceDurationSeconds?: number
@@ -38,6 +40,7 @@ function classifyTrack(
       ...track,
       source: 'app-youtube',
       youtubeId: manifestEntry.youtubeId,
+      youtubeProvider: manifestEntry.youtubeProvider,
       title: manifestEntry.title || track.title,
       split: manifestEntry.split,
       trim: manifestEntry.trim,
@@ -51,6 +54,7 @@ function classifyTrack(
       ...track,
       source: 'youtube-url',
       youtubeId,
+      youtubeProvider: youtubeProviderForUrl(track.trackUrl),
     }
   }
 
@@ -108,6 +112,7 @@ function classifiedTrackToPlaylistTrack(
     thumbnailUrl: '',
     source: track.source,
     youtubeId: track.youtubeId,
+    youtubeProvider: track.youtubeProvider,
     chapterKey: track.chapterKey,
     trackKey: track.trackKey,
     duration: track.duration || undefined,
