@@ -22,6 +22,7 @@ How we cut releases: [docs/RELEASE.md](docs/RELEASE.md).
 - Trim preview no longer stays stuck loading after a paused seek, closing during buffering, or changing tracks. Interrupted loads are cancelled and missing browser audio events time out so Play can be retried.
 - Switching search sources cancels a loading preview so the previous result cannot start playing after it disappears.
 - YT Music metadata lookup stops immediately on bot blocks, timeouts, and network failures instead of retrying each song separately. Unavailable tracks can still be recovered individually.
+- Search keystroke sounds play after the input can repaint, keeping typing responsive without removing audio feedback.
 
 ## [1.3.0] - 2026-09-30
 
