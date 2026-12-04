@@ -5,6 +5,8 @@ const status = ref<{ enrolled: boolean; connected: boolean; hasToken: boolean; s
 const statusAvailable = ref(false)
 const statusError = ref('')
 const token = ref('')
+const tokenInput = ref<HTMLTextAreaElement | null>(null)
+const tokenCopied = ref(false)
 const error = ref('')
 const busy = ref(false)
 const signingIn = ref(false)
@@ -92,10 +94,28 @@ onUnmounted(() => {
   window.removeEventListener('focus', onWindowFocus)
 })
 async function createToken() {
-  busy.value = true; error.value = ''; token.value = ''
+  busy.value = true; error.value = ''; token.value = ''; tokenCopied.value = false
   try { const response = await $fetch<{ token: string }>('/api/agent/token', { method: 'POST' }); token.value = response.token; await refresh() }
-  catch { error.value = 'Could not create a token. Reconnect Yoto and try again.' }
+  catch (cause: any) {
+    if (cause?.statusCode === 409) { error.value = 'An agent token is already active. Revoke it before creating another.'; await refresh() }
+    else error.value = 'Could not create a token. Reconnect Yoto and try again.'
+  }
   finally { busy.value = false }
+}
+async function copyToken() {
+  tokenCopied.value = false
+  try {
+    if (navigator.clipboard?.writeText && window.isSecureContext) await navigator.clipboard.writeText(token.value)
+    else {
+      const input = tokenInput.value
+      if (!input) throw new Error('Token input unavailable')
+      input.focus(); input.select()
+      if (!document.execCommand('copy')) throw new Error('Copy failed')
+      input.setSelectionRange(0, 0)
+    }
+    tokenCopied.value = true
+  }
+  catch { error.value = 'Could not copy the token. Select it and copy it manually.' }
 }
 async function revoke() {
   busy.value = true; error.value = ''; token.value = ''
@@ -131,11 +151,12 @@ async function disconnect() {
     <p class="prefs-projector__hint">{{ signingIn ? 'Complete sign-in in the other window.' : 'Turning off agent access disconnects this account and revokes its agent token.' }}</p>
     <div v-if="statusAvailable && status.connected" class="prefs-projector__field">
       <p class="prefs-projector__hint">MCP endpoint: <code>{{ endpoint }}</code></p>
-      <p class="prefs-projector__hint">{{ status.hasToken ? 'An agent token is active. Creating another replaces it.' : 'No agent token is active.' }}</p>
-      <button type="button" class="prefs-projector__label" :disabled="busy" @click="createToken">{{ status.hasToken ? 'Replace agent token' : 'Create agent token' }}</button>
+      <p class="prefs-projector__hint">{{ status.hasToken ? 'An agent token is active.' : 'No agent token is active.' }}</p>
+      <button v-if="!status.hasToken" type="button" class="prefs-projector__label" :disabled="busy" @click="createToken">Create agent token</button>
 
       <p v-if="token" class="prefs-projector__hint">Copy this token now; it will not be shown again. Add it as a Bearer token in your agent’s configuration.</p>
-      <textarea v-if="token" readonly rows="2" :value="token" aria-label="Agent token" />
+      <textarea v-if="token" ref="tokenInput" readonly rows="2" :value="token" aria-label="Agent token" />
+      <button v-if="token" type="button" class="prefs-projector__label" @click="copyToken">{{ tokenCopied ? 'Copied' : 'Copy token' }}</button>
     </div>
     <button v-if="statusAvailable && status.hasToken" type="button" class="prefs-projector__label" :disabled="busy" @click="revoke">Revoke agent token</button>
     <button v-if="statusAvailable && status.enrolled && !status.connected" type="button" class="prefs-projector__label" :disabled="busy" @click="disconnect">Remove disconnected agent account</button>
