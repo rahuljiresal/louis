@@ -149,7 +149,7 @@ export function startSaveJob(
   playlist: PlaylistTrack[],
   cardTitle: string,
   baselinePlaylist: PlaylistTrack[],
-  options?: { acknowledgeCapacityRisk?: boolean, normalizeVolume?: boolean, mutationLease?: CardMutationLease },
+  options?: { acknowledgeCapacityRisk?: boolean, normalizeVolume?: boolean, coverImageL?: string, mutationLease?: CardMutationLease },
 ): SaveJobState {
   let lease: CardMutationLease | undefined
   if (target.operation === 'update') {
@@ -208,6 +208,7 @@ export function startSaveJob(
         baselinePlaylist,
         acknowledgeCapacityRisk,
         normalizeVolume,
+        options?.coverImageL,
       )
       const latest = jobs.get(jobId)
       if (outcome === 'complete') {
@@ -263,6 +264,7 @@ async function runSaveJob(
   baselinePlaylist: PlaylistTrack[],
   acknowledgeCapacityRisk: boolean,
   normalizeVolume: boolean,
+  requestedCoverImageL?: string,
 ): Promise<'complete' | 'failed'> {
   const job = jobs.get(jobId)
   if (!job) return 'failed'
@@ -930,7 +932,7 @@ async function runSaveJob(
 
     let coverImageL: string | null = null
     if (target.operation === 'create') {
-      coverImageL = await tryGeneratePlaylistCover(accessToken)
+      coverImageL = requestedCoverImageL || await tryGeneratePlaylistCover(accessToken)
     }
 
     let response

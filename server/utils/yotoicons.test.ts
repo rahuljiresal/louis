@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { parseYotoiconsHtml } from './yotoicons.ts'
+import { parseYotoiconsHtml, searchYotoicons } from './yotoicons.ts'
 
 describe('parseYotoiconsHtml', () => {
   it('extracts icons from populate_icon_modal calls', () => {
@@ -17,5 +17,19 @@ describe('parseYotoiconsHtml', () => {
     assert.equal(icons[0]!.author, 'curiouscat')
     assert.equal(icons[0]!.imageUrl, 'https://yotoicons.com/static/uploads/12583.png')
     assert.ok(icons[0]!.tags.includes('animals'))
+  })
+})
+
+
+describe('searchYotoicons', () => {
+  it('aborts a stalled community search', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = (_input, init) => new Promise((_resolve, reject) => {
+      const signal = init?.signal
+      if (signal?.aborted) reject(signal.reason)
+      else signal?.addEventListener('abort', () => reject(signal.reason), { once: true })
+    })
+    try { await assert.rejects(searchYotoicons('cat', { timeoutMs: 10 })) }
+    finally { globalThis.fetch = originalFetch }
   })
 })
