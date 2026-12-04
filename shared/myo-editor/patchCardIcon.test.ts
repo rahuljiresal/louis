@@ -73,6 +73,16 @@ describe('patchCardDetailIcons', () => {
     assert.equal(chapters[1]!.key, '02')
   })
 
+  it('changes only the selected track in a multi-track chapter for agent edits', () => {
+    const detail = fixtureDetail()
+    const chapter = detail.chapters[0]!
+    chapter.tracks.push({ ...chapter.tracks[0]!, key: '02', trackKey: '02', title: 'Another', display: { icon16x16: 'yoto:#second' } })
+    const result = patchCardDetailIcons(detail, '01', '02', 'yoto:#new', { onlyTargetTrack: true })
+    assert.equal(result[0]!.display.icon16x16, 'yoto:#old-a')
+    assert.equal(result[0]!.tracks[0]!.display?.icon16x16, 'yoto:#old-a')
+    assert.equal(result[0]!.tracks[1]!.display?.icon16x16, 'yoto:#new')
+  })
+
   it('throws when chapter is missing', () => {
     assert.throws(
       () => patchCardDetailIcons(fixtureDetail(), '99', '01', 'yoto:#new'),
