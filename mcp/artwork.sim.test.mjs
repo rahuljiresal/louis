@@ -43,6 +43,7 @@ test('MCP edits preserve playlist contents against simulated Yoto', { skip: !pro
   const oauthTokenResponse = await fetch(`${base}/api/agent/token`, { method: 'POST', headers: { cookie: userCookie, origin: base } })
   assert.equal(oauthTokenResponse.status, 200)
   const oauthAgentToken = (await oauthTokenResponse.json()).token
+  assert.equal((await fetch(`${base}/api/agent/token`, { method: 'POST', headers: { cookie: userCookie, origin: base } })).status, 409, 'an active token cannot be silently replaced')
   // A second browser with the same verified Yoto session sees the same agent token.
   assert.equal((await (await fetch(`${base}/api/agent/status`, { headers: { cookie: userCookie } })).json()).hasToken, true)
   const wrongStart = await fetch(`${base}/api/agent/connect`, { redirect: 'manual', headers: { cookie: otherCookie } })
