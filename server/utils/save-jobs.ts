@@ -55,6 +55,7 @@ import { fetchYotoCardDetail } from './yoto-card-detail'
 import { getYotoAccessToken } from './yoto'
 import { createExtractPipeline } from './extract-pipeline'
 import { emitPipelineEvent, withPipelineContext } from './pipeline-log'
+import { acquireCardMutation, ownsCardMutation, type CardMutationLease } from './card-mutation-lock'
 
 /** Process-local only — cleared on every container restart/redeploy. */
 const jobs = new Map<string, SaveJobState>()
@@ -63,7 +64,7 @@ export type SaveTarget =
   | { operation: 'create' }
   | { operation: 'update'; cardId: string }
 
-function findActiveJobForCard(cardId: string): SaveJobState | undefined {
+export function findActiveJobForCard(cardId: string): SaveJobState | undefined {
   for (const job of jobs.values()) {
     if (job.cardId !== cardId) continue
     if (job.status === 'complete' || job.status === 'failed') continue
@@ -146,11 +147,21 @@ export function startSaveJob(
   playlist: PlaylistTrack[],
   cardTitle: string,
   baselinePlaylist: PlaylistTrack[],
-  options?: { acknowledgeCapacityRisk?: boolean, normalizeVolume?: boolean },
+  options?: { acknowledgeCapacityRisk?: boolean, normalizeVolume?: boolean, mutationLease?: CardMutationLease },
 ): SaveJobState {
+  let lease: CardMutationLease | undefined
   if (target.operation === 'update') {
-    const existing = findActiveJobForCard(target.cardId)
-    if (existing) return existing
+    // A running job may contain different edits or belong to another account.
+    // Never return it as if this request's changes had been submitted.
+    if (findActiveJobForCard(target.cardId)) {
+      throw createError({ statusCode: 409, statusMessage: 'This playlist is being saved or edited. Wait for it to finish, then try again.' })
+    }
+    if (options?.mutationLease) {
+      if (!ownsCardMutation(target.cardId, options.mutationLease)) throw new Error('Invalid playlist edit lease.')
+      lease = options.mutationLease
+      lease.retain()
+    }
+    else lease = acquireCardMutation(target.cardId)
   }
 
   const jobId = crypto.randomUUID()
@@ -230,6 +241,9 @@ export function startSaveJob(
         durationMs: Date.now() - startedAt,
         error,
       })
+    }
+    finally {
+      lease?.release()
     }
   })
 
