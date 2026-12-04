@@ -1,9 +1,11 @@
+import { finishAgentOAuth } from '../../../utils/agent-oauth'
 import type { H3Event } from 'h3'
 import {
   clearPkceVerifierCookie,
   exchangeCodeForTokens,
   getPkceVerifierCookie,
   getYotoAuthFlow,
+  grantedYotoScope,
   setAccessTokenCookie,
   setRefreshTokenCookie,
   setScopeCookie,
@@ -69,6 +71,7 @@ export default defineEventHandler(async (event) => {
   const code = String(query.code ?? '').trim()
   const error = String(query.error ?? '').trim()
   const state = String(query.state ?? '').trim()
+  if (state && await finishAgentOAuth(event, state, code, error)) return
   const pending = state ? takePendingPkce(state) : null
   const external = Boolean(pending?.external)
   const failInHtml = external || isDesktopAuthMode()
@@ -114,7 +117,7 @@ export default defineEventHandler(async (event) => {
     if (tokens.refresh_token) {
       setRefreshTokenCookie(event, tokens.refresh_token)
     }
-    setScopeCookie(event, tokens.scope)
+    setScopeCookie(event, grantedYotoScope(tokens.scope))
 
     if (flow === 'public-pkce') {
       clearPkceVerifierCookie(event)
@@ -124,7 +127,7 @@ export default defineEventHandler(async (event) => {
       writeYotoDesktopSession({
         accessToken: tokens.access_token,
         refreshToken: tokens.refresh_token || '',
-        scope: tokens.scope || '',
+        scope: grantedYotoScope(tokens.scope),
         accessExpiresAt: Date.now() + Math.max(tokens.expires_in - 60, 60) * 1000,
       })
     }

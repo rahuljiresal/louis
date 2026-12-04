@@ -1,0 +1,53 @@
+simulation: louis-artwork
+generated: "2026-12-03"
+purpose:
+  stands_in_for: Yoto content, icon and cover APIs, YouTube metadata, yotoicons.com, and generated DiceBear images using locally authored fixtures.
+  unblocks: Safe repeatable MCP artwork workflows without accessing a real account or downloading real audio.
+assumptions:
+  - id: yoto-content-and-media-contract
+    status: unknown
+    claim: Yoto accepts the fixture responses and request shapes used for content, icon, cover, and transcoding workflows.
+    reason: The stand-in was authored from Louis's existing API code, not an independently verified Yoto contract. Owner mock search was skipped because the Postman CLI was signed out.
+    verification: On 2026-12-03, the real Louis MCP server and save pipeline completed create, add, track-icon and cover edits against this simulation. The recorded requests exercised Yoto content, cover upload, custom and community icon uploads, and transcode paths. This establishes Louis behavior against these fixtures only; live Yoto behavior remains unverified.
+    source: server/utils/yoto-content.ts; server/utils/yoto-cover.ts; server/utils/yoto-icons.ts; server/utils/yoto-media.ts; postman/mocks/louis-yoto/default.js; mcp/artwork.sim.test.mjs
+    updated_at: "2026-12-03"
+  - id: youtube-yotoicons-contract
+    status: unknown
+    claim: YouTube metadata and yotoicons.com responses have the structures represented by the fixtures.
+    reason: The fixtures model current parsing code and do not establish real provider behavior.
+    verification: On 2026-12-03, the simulation exercised the metadata lookup, icon search, icon download and upload paths. No provider network traffic was used; DiceBear artwork was also simulated, and a local one-second audio file replaced YouTube download.
+    source: server/utils/youtube-videos.ts; server/utils/yotoicons.ts; postman/mocks/louis-yoto/default.js; mcp/artwork.sim.test.mjs
+    updated_at: "2026-12-03"
+  - id: oauth-token-response-omitted-scope
+    status: supported
+    claim: OAuth allows a token response to omit scope when it is identical to the originally requested scope.
+    reason: RFC 6749 section 5.1 specifies this omission; Yoto's behavior with a real account has not been checked.
+    verification: On 2026-12-03, the mocked token endpoint omitted scope and Louis completed agent sign-in and an authenticated playlist edit in the simulated workflow.
+    source: https://www.rfc-editor.org/rfc/rfc6749#section-5.1; server/utils/agent-oauth.ts; mcp/artwork.sim.test.mjs
+    updated_at: "2026-12-03"
+  - id: yoto-multitrack-icon-behavior
+    status: unknown
+    claim: Yoto preserves independent track icons in a chapter containing multiple tracks.
+    reason: The fixture models the current Louis content shape but does not establish how real Yoto players display chapter and track icons.
+    verification: On 2026-12-03, the mocked workflow confirmed Louis changed only the selected track and preserved the chapter icon and sibling track. A physical player and real API were not tested.
+    source: shared/myo-editor/patchCardIcon.ts; mcp/artwork.sim.test.mjs
+    updated_at: "2026-12-03"
+  - id: desktop-shared-yoto-session
+    status: unknown
+    claim: The desktop and agent can use the same Yoto session with a rotating single-use refresh token.
+    reason: The simulation models the documented Yoto token response, but does not verify the live provider or Electron cookie behavior.
+    verification: On 2026-12-03, simulated concurrent browser and MCP requests performed one refresh, updated the desktop session file, and sent no Yoto credential cookies to the MCP client. A changed desktop user was rejected.
+    source: server/utils/yoto.ts; server/utils/agent-auth.ts; mcp/artwork.sim.test.mjs
+    updated_at: "2026-12-03"
+  - id: account-subject-matching
+    status: unknown
+    claim: Yoto access tokens contain a stable user subject that identifies the Yoto account.
+    reason: Existing Louis authentication assumes JWT access tokens; this was not checked with a real Yoto account in this test.
+    verification: On 2026-12-03, simulated matching, different, and forged-subject tokens exercised management access. Different users and simulated invalid signatures were rejected.
+    source: server/utils/agent-auth.ts; server/utils/agent-store.ts; mcp/artwork.sim.test.mjs
+    updated_at: "2026-12-03"
+fingerprints:
+  - id: artwork-mcp-simulation
+    date: "2026-12-03"
+    commit: "51f48a1 (working tree modified)"
+    cli: "1.97.1"

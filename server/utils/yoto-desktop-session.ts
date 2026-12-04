@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { pickLouisEnv } from './louis-env'
+import { pickLouisEnv } from './louis-env.ts'
 
 export type YotoDesktopSession = {
   accessToken: string

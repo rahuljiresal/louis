@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { decideYotoAccess, YOTO_SCOPES } from './yoto-auth.ts'
+import { decideYotoAccess, grantedYotoScope, YOTO_SCOPES } from './yoto-auth.ts'
 
 function accessInput(overrides: Partial<Parameters<typeof decideYotoAccess>[0]> = {}) {
   return {
@@ -18,6 +18,14 @@ describe('YOTO_SCOPES', () => {
   it('requests offline_access so Yoto returns a refresh token', () => {
     assert.match(YOTO_SCOPES, /\boffline_access\b/)
     assert.match(YOTO_SCOPES, /\buser:content:manage\b/)
+  })
+})
+
+describe('grantedYotoScope', () => {
+  it('uses the requested scope only when the token response omits scope', () => {
+    assert.equal(grantedYotoScope(undefined), YOTO_SCOPES)
+    assert.equal(grantedYotoScope('user:content:view'), 'user:content:view')
+    assert.equal(grantedYotoScope(''), '')
   })
 })
 

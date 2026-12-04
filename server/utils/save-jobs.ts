@@ -59,6 +59,8 @@ import { acquireCardMutation, ownsCardMutation, type CardMutationLease } from '.
 
 /** Process-local only — cleared on every container restart/redeploy. */
 const jobs = new Map<string, SaveJobState>()
+const jobOwners = new Map<string, string>()
+export function getJobOwner(id: string) { return jobOwners.get(id) }
 
 export type SaveTarget =
   | { operation: 'create' }
@@ -179,6 +181,7 @@ export function startSaveJob(
     updatedAt: Date.now(),
   }
   jobs.set(jobId, job)
+  if (event.context.louisAgentAccountId) jobOwners.set(jobId, String(event.context.louisAgentAccountId))
 
   void withPipelineContext({
     surface: 'save',
