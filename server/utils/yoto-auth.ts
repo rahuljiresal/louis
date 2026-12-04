@@ -11,6 +11,11 @@ export const YOTO_API_BASE_URL = 'https://api.yotoplay.com'
 export const YOTO_SCOPES = 'offline_access user:content:view user:content:manage user:icons:manage'
 export const YOTO_SCOPE_COOKIE = 'yoto_token_scope'
 
+/** OAuth permits omission only when the granted scope equals the requested scope. */
+export function grantedYotoScope(scope: string | undefined): string {
+  return scope === undefined ? YOTO_SCOPES : scope
+}
+
 export type YotoAuthFlow = 'confidential' | 'public-pkce'
 
 export interface YotoTokenResponse {
@@ -206,7 +211,7 @@ async function postTokenRequest(body: Record<string, string>): Promise<YotoToken
     }
     const errorData = e.data ?? e.response?._data
     throw createError({
-      statusCode: e.statusCode === 401 ? 401 : 502,
+      statusCode: e.statusCode === 401 || errorData?.error === 'invalid_grant' ? 401 : 502,
       message: errorData?.error_description ?? e.statusMessage ?? e.message ?? 'Yoto token exchange failed',
     })
   }

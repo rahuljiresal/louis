@@ -6,6 +6,7 @@ import DesktopApiKeysFields from '~/components/desktop/DesktopApiKeysFields.vue'
 import ToolsUpdateSection from '~/components/layout/ToolsUpdateSection.vue'
 import DesktopAppUpdateSection from '~/components/layout/DesktopAppUpdateSection.vue'
 import AppFlyout from '~/components/layout/AppFlyout.vue'
+import AgentAccessSection from '~/components/layout/AgentAccessSection.vue'
 import {
   YOUTUBE_SAFE_SEARCH_DEFAULT,
   type YoutubeSafeSearch,
@@ -350,6 +351,8 @@ watch(shellOpen, (isOpen) => {
                       :error="credentialsError"
                     />
                   </div>
+
+                  <AgentAccessSection />
 
                   <ToolsUpdateSection :disabled="!formInteractive || credentialsSaving" />
 

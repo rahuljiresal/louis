@@ -21,7 +21,7 @@
     "desktop:build:mac": "npm run desktop:sync-version && npm run desktop:fetch-binaries -- darwin-arm64 darwin-x64 && npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64 --x64 --publish never",
     "desktop:build:win": "npm run desktop:sync-version && npm run desktop:fetch-binaries -- win32-x64 && npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win nsis --x64 --publish never",
     "desktop:build:host": "node desktop/scripts/build-host.mjs",
-    "test": "node --experimental-strip-types --test shared/*.test.ts shared/**/*.test.ts server/**/*.test.ts desktop/*.test.mjs desktop/**/*.test.mjs",
+    "test": "node --experimental-strip-types --test shared/*.test.ts shared/**/*.test.ts server/**/*.test.ts desktop/*.test.mjs desktop/**/*.test.mjs mcp/*.test.mjs",
     "diagnose:pipeline": "node --experimental-strip-types scripts/analyze-pipeline-log.mjs",
     "postinstall": "nuxt prepare",
     "release": "node desktop/scripts/release-it.mjs"
@@ -32,13 +32,16 @@
   },
   "dependencies": {
     "@dnd-kit/vue": "^0.5.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@tailwindcss/vite": "^4.3.2",
+    "fastmcp": "^4.30.5",
     "lottie-web": "^5.13.0",
     "nuxt": "^4.4.8",
     "pkce-challenge": "^6.0.0",
     "tailwindcss": "^4.3.2",
     "vue": "^3.5.39",
-    "vue-router": "^5.1.0"
+    "vue-router": "^5.1.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@release-it/keep-a-changelog": "^7.1.0",

@@ -30,6 +30,10 @@ Demo:
 
 
 
+## Agent access (prototype)
+
+Louis can expose an authenticated MCP endpoint for agents to search YouTube Music and create or update playlists on separately connected Yoto accounts. See [agent access setup](mcp/README.md).
+
 ## Choose how to run
 
 
