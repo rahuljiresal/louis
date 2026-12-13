@@ -43,12 +43,13 @@ export function parseYotoiconsHtml(html: string): YotoiconsSearchItem[] {
   return results
 }
 
-export async function searchYotoicons(query: string): Promise<YotoiconsSearchItem[]> {
+export async function searchYotoicons(query: string, options?: { timeoutMs?: number }): Promise<YotoiconsSearchItem[]> {
   const tag = query.trim()
   if (!tag) return []
 
   const url = `${YOTOICONS_BASE}/icons?tag=${encodeURIComponent(tag)}&type=singles&sort=popular`
   const res = await fetch(url, {
+    signal: AbortSignal.timeout(options?.timeoutMs ?? 15_000),
     headers: {
       Accept: 'text/html',
       'User-Agent': 'LouisYotoCards/1.0 (+https://github.com)',

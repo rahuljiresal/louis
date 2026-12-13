@@ -67,6 +67,7 @@ export function patchCardDetailIcons(
   chapterKey: string,
   trackKey: string,
   icon16x16: string,
+  options?: { onlyTargetTrack?: boolean },
 ): PatchedContentChapter[] {
   const chapterIndex = detail.chapters.findIndex(c => c.key === chapterKey)
   if (chapterIndex < 0) {
@@ -92,10 +93,10 @@ export function patchCardDetailIcons(
 
     return {
       ...chapter,
-      display,
+      display: options?.onlyTargetTrack && chapter.tracks.length > 1 ? chapter.display : display,
       tracks: chapter.tracks.map((track, ti) => ({
         ...track,
-        display: ti === 0 || ti === trackIndex ? display : track.display,
+        display: ti === trackIndex || (!options?.onlyTargetTrack && ti === 0) ? display : track.display,
       })),
     }
   })
