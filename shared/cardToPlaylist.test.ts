@@ -23,7 +23,7 @@ registerHooks({
 const { cardToPlaylist } = await import('../app/components/myo-editor/cardToPlaylist.ts')
 
 describe('mixed card source links', () => {
-  it('preserves native uploads and both YouTube services through saving and reloading', async (t) => {
+  it('preserves native uploads, both YouTube services, and saved trims through reloading', async (t) => {
     // Only icon catalog I/O is mocked; build and reload the real saved content.
     const previousFetch = (globalThis as any).$fetch
     ;(globalThis as any).$fetch = async () => ({ icons: [] })
@@ -37,6 +37,7 @@ describe('mixed card source links', () => {
       ...(['youtube', 'youtube-music'] as const).map(provider => ({
         id: provider, title: provider, subtitle: '', thumbnailUrl: '', source: 'app-youtube' as const,
         youtubeId: 'dQw4w9wgXcQ', youtubeProvider: provider, yotoReuse: snapshot,
+        sourceDurationSeconds: 240, trim: { startSeconds: 30, endSeconds: 210 },
       })),
     ]
     const plan: SaveTrackAction[] = playlist.map((_, playlistIndex) => ({
@@ -55,6 +56,10 @@ describe('mixed card source links', () => {
     assert.deepEqual(reloaded.tracks.map(track => track.source), ['yoto-upload', 'app-youtube', 'app-youtube'])
     assert.deepEqual(reloaded.tracks.map(track => youtubeSourceLink(track)?.url ?? null), [
       null, 'https://www.youtube.com/watch?v=dQw4w9wgXcQ', 'https://music.youtube.com/watch?v=dQw4w9wgXcQ',
+    ])
+    assert.deepEqual(reloaded.tracks.map(track => track.sourceDurationSeconds), [undefined, 240, 240])
+    assert.deepEqual(reloaded.tracks.map(track => track.trim), [
+      undefined, { startSeconds: 30, endSeconds: 210 }, { startSeconds: 30, endSeconds: 210 },
     ])
   })
 })

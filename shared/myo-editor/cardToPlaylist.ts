@@ -7,6 +7,7 @@ import { mediaIdFromIcon16x16, resolveTrackIcon } from './trackArt.ts'
 import { flattenCardTracks } from './trackLookup.ts'
 import { toYotoTrackReuseSnapshot } from './yotoTrackPayload.ts'
 import { sanitizeSplitGrouping } from './splitTrack.ts'
+import { youtubeProviderForUrl } from './youtubeSource.ts'
 
 type ClassifiedTrack = YotoTrackDetail & {
   source: TrackSource

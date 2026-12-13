@@ -125,7 +125,7 @@ export interface ProvenanceTrackEntry {
 
 export interface YotoCardsManifest {
   version: number
-  /** All saved card rows, including rows without YouTube provenance. */
+  /** All saved card rows, including non-YouTube tracks without provenance entries. */
   trackCount?: number
   tracks: ProvenanceTrackEntry[]
 }

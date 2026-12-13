@@ -107,8 +107,8 @@ export function buildManifestLookup(
 /**
  * Chapter keys are reindexed on save (01, 02, …). A stale metadata note still
  * maps old keys (e.g. deleted track 01:01) onto the new first chapter.
- * New manifests record all card rows, including native uploads with no YouTube
- * entry. Legacy manifests conservatively require every card row to have an entry.
+ * Only apply the manifest when its saved total matches the card. Legacy
+ * manifests have no total and must have an entry for every card track.
  */
 export function buildManifestLookupForCard(
   manifest: YotoCardsManifest | null,
@@ -127,7 +127,7 @@ export function buildProvenance(
   const payload = {
     yotoCards: {
       version: 1,
-      ...(trackCount !== undefined ? { trackCount } : {}),
+      ...(trackCount === undefined ? {} : { trackCount }),
       tracks: tracks.map(normalizeProvenanceEntry),
     },
   }
