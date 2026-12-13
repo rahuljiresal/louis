@@ -18,6 +18,7 @@ export function pickerVideoToPlaylistTracks(video: YoutubeVideoSummary): Playlis
     thumbnailUrl: video.thumbnailUrl,
     source: 'app-youtube',
     youtubeId: video.id,
+    youtubeProvider: video.youtubeProvider,
     duration,
   }
   if (!duration) return [source]

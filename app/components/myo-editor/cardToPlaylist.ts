@@ -1,6 +1,6 @@
 import type { PlaylistTrack } from '~/components/playlist/types'
 import { buildManifestLookupForCard, parseProvenance } from './parseProvenance'
-import type { ClassifiedTrack, TrackSource, YotoCardDetail, YotoTrack } from './types'
+import type { ClassifiedTrack, ProvenanceTrackEntry, TrackSource, YotoCardDetail, YotoTrack } from './types'
 import { extractYoutubeIdFromUrl } from './youtubeUrl'
 import { playlistRowId } from '#shared/myo-editor/playlistRowId'
 import { mediaIdFromIcon16x16, resolveTrackIcon } from '#shared/myo-editor/trackArt'
@@ -16,13 +16,24 @@ const SOURCE_LABELS: Record<TrackSource, string> = {
   unknown: 'Unknown',
 }
 
+function youtubeProviderForUrl(value: string): ClassifiedTrack['youtubeProvider'] {
+  try {
+    return new URL(value.trim()).hostname.toLowerCase() === 'music.youtube.com'
+      ? 'youtube-music'
+      : 'youtube'
+  }
+  catch {
+    return 'youtube'
+  }
+}
+
 export function yotoTrackId(chapterKey: string, trackKey: string): string {
   return `yoto:${chapterKey}:${trackKey}`
 }
 
 function classifyTrack(
   track: YotoTrack,
-  manifestLookup: Map<string, { youtubeId: string; title: string; split?: ClassifiedTrack['split'] }>,
+  manifestLookup: Map<string, ProvenanceTrackEntry>,
 ): ClassifiedTrack {
   const manifestEntry = manifestLookup.get(`${track.chapterKey}:${track.trackKey}`)
   if (manifestEntry) {
@@ -30,6 +41,7 @@ function classifyTrack(
       ...track,
       source: 'app-youtube',
       youtubeId: manifestEntry.youtubeId,
+      youtubeProvider: manifestEntry.youtubeProvider,
       title: manifestEntry.title || track.title,
       split: manifestEntry.split,
     }
@@ -41,6 +53,7 @@ function classifyTrack(
       ...track,
       source: 'youtube-url',
       youtubeId,
+      youtubeProvider: youtubeProviderForUrl(track.trackUrl),
     }
   }
 
@@ -73,13 +86,16 @@ function buildSubtitle(
   source: TrackSource,
   duration: number,
   channel?: string,
+  youtubeProvider?: ClassifiedTrack['youtubeProvider'],
 ): string {
   const parts: string[] = []
   if (channel) {
     parts.push(channel)
   }
   else {
-    parts.push(SOURCE_LABELS[source])
+    parts.push((source === 'app-youtube' || source === 'youtube-url') && youtubeProvider === 'youtube-music'
+      ? 'YouTube Music'
+      : (source === 'youtube-url' ? 'YouTube' : SOURCE_LABELS[source]))
   }
   const durationLabel = formatDurationMinutes(duration)
   if (durationLabel) {
@@ -98,6 +114,7 @@ function classifiedTrackToPlaylistTrack(
     thumbnailUrl: '',
     source: track.source,
     youtubeId: track.youtubeId,
+    youtubeProvider: track.youtubeProvider,
     chapterKey: track.chapterKey,
     trackKey: track.trackKey,
     duration: track.duration || undefined,
@@ -126,7 +143,7 @@ function classifiedTrackToPlaylistTrack(
       ...base,
       id: rowId,
       title: track.title,
-      subtitle: buildSubtitle(track.source, track.duration),
+      subtitle: buildSubtitle(track.source, track.duration, undefined, track.youtubeProvider),
     })
   }
 
@@ -137,7 +154,7 @@ function classifiedTrackToPlaylistTrack(
       trackKey: track.trackKey,
       id: yotoTrackId(track.chapterKey, track.trackKey),
     }),
-    subtitle: buildSubtitle(track.source, track.duration),
+    subtitle: buildSubtitle(track.source, track.duration, undefined, track.youtubeProvider),
   })
 }
 

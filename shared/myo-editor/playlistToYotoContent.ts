@@ -77,6 +77,7 @@ export function playlistToYotoContent(
     trackKey: string
     title: string
     youtubeId: string
+    youtubeProvider?: PlaylistTrack['youtubeProvider']
   }> = []
 
   let totalDuration = 0
@@ -112,6 +113,7 @@ export function playlistToYotoContent(
         trackKey: TRACK_KEY,
         title: playlistTrack.title,
         youtubeId: action.youtubeId,
+        youtubeProvider: playlistTrack.youtubeProvider,
         split: playlistTrack.split ?? action.split,
       })
     }
@@ -131,6 +133,7 @@ export function playlistToYotoContent(
           trackKey: TRACK_KEY,
           title: playlistTrack.title,
           youtubeId: playlistTrack.youtubeId,
+          youtubeProvider: playlistTrack.youtubeProvider,
           split: playlistTrack.split,
         })
       }

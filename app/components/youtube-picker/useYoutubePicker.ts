@@ -82,6 +82,17 @@ export function useYoutubePicker(maxResults = 12) {
     return candidate
   }
 
+  function youtubeProviderForQueryUrl(value: string): 'youtube' | 'youtube-music' {
+    try {
+      return new URL(value.trim()).hostname.toLowerCase() === 'music.youtube.com'
+        ? 'youtube-music'
+        : 'youtube'
+    }
+    catch {
+      return 'youtube'
+    }
+  }
+
   function resetPlaylistState() {
     playlistSummary.value = null
     activePlaylistId.value = null
@@ -241,6 +252,7 @@ export function useYoutubePicker(maxResults = 12) {
         publishedAt: item.publishedAt,
         duration: item.duration,
         durationSeconds: item.durationSeconds,
+        youtubeProvider: youtubeProviderForQueryUrl(q),
       }
       results.value = [summary]
       precheckImportable([summary], true)
@@ -399,7 +411,10 @@ export function useYoutubePicker(maxResults = 12) {
         query: { source: provider, q, maxResults, pageToken },
       })
       if (generation !== searchGeneration) return
-      results.value = appendSearchResults(pageToken ? results.value : [], listableYoutubeSearchResults(data.items))
+      results.value = appendSearchResults(
+        pageToken ? results.value : [],
+        listableYoutubeSearchResults(data.items).map(video => ({ ...video, youtubeProvider: provider })),
+      )
       nextPageToken.value = data.nextPageToken
       if (pageToken) {
         playEvent('loadMoreComplete')

@@ -1,5 +1,6 @@
 import type { ProvenanceTrackEntry, TrackSplit, YotoCardsManifest } from './types.ts'
 import { YOTO_CARDS_CONTENT_VERSION } from './types.ts'
+import { isSearchProvider } from '../searchProviders.ts'
 import { isValidTrackSplit } from './splitTrack.ts'
 
 interface NotePayload {
@@ -59,11 +60,11 @@ function isValidProvenanceEntry(entry: unknown): entry is ProvenanceTrackEntry {
 
 function normalizeProvenanceEntry(entry: ProvenanceTrackEntry): ProvenanceTrackEntry {
   const split = isValidTrackSplit(entry.split) ? entry.split : undefined
-  if (!split) {
-    const { split: _ignored, ...rest } = entry
-    return rest
-  }
-  return { ...entry, split }
+  const result = { ...entry }
+  if (!split) delete result.split
+  else result.split = split
+  if (!isSearchProvider(result.youtubeProvider)) delete result.youtubeProvider
+  return result
 }
 
 export function manifestLookupKey(chapterKey: string, trackKey: string): string {
@@ -103,6 +104,7 @@ export function buildProvenance(
     trackKey: string
     title: string
     youtubeId: string
+    youtubeProvider?: ProvenanceTrackEntry['youtubeProvider']
     split?: TrackSplit
   }>,
 ): { note: string; contentVersion: string } {
@@ -115,6 +117,7 @@ export function buildProvenance(
           trackKey: track.trackKey,
           youtubeId: track.youtubeId,
           title: track.title,
+          ...(track.youtubeProvider ? { youtubeProvider: track.youtubeProvider } : {}),
         }
         if (track.split && isValidTrackSplit(track.split)) {
           entry.split = track.split
