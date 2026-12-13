@@ -205,6 +205,8 @@ function buildNitroEnv() {
     PATH: pathParts.join(path.delimiter),
   }
 
+  if (!env.LOUIS_AGENT_DATA_DIR) env.LOUIS_AGENT_DATA_DIR = path.join(louisUserData, 'agent-access')
+
   const audioDir = pickLouisEnv('LOUIS_AUDIO_WORK_DIR', 'NUXT_AUDIO_WORK_DIR') || audioWorkDir
   setLouisAndNuxtEnv(env, 'LOUIS_AUDIO_WORK_DIR', 'NUXT_AUDIO_WORK_DIR', audioDir)
   const managedBinDir = path.join(audioDir, 'bin')

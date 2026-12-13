@@ -20,6 +20,7 @@ services:
       HOST: 0.0.0.0
       PORT: ${LOUIS_PORT:-4000}
       LOUIS_AUDIO_WORK_DIR: /data/audio
+      LOUIS_AGENT_DATA_DIR: /data/agent-access
       LOUIS_COOKIE_SECURE: ${LOUIS_COOKIE_SECURE:-false}
       LOUIS_YOTO_CLIENT_ID: ${LOUIS_YOTO_CLIENT_ID:-}
       LOUIS_YOUTUBE_API_KEY: ${LOUIS_YOUTUBE_API_KEY:-}
@@ -28,6 +29,7 @@ services:
     volumes:
       # Audio cache, pipeline logs, and managed yt-dlp updates survive redeploys.
       - louis-audio:/data/audio
+      - louis-agent-access:/data/agent-access
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${LOUIS_PORT:-4000}/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -38,3 +40,4 @@ services:
 
 volumes:
   louis-audio:
+  louis-agent-access:

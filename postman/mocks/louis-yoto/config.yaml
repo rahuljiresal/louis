@@ -1,0 +1,17 @@
+version: 1
+id: 4496fbaa-6719-4bc2-b509-e22ff8c3fed0
+name: louis-yoto
+slug: louis-yoto
+protocol: http
+port: 4500
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true
+origin:
+  - https://api.yotoplay.com
+  - https://login.yotoplay.com
+  - https://yotoicons.com
+  - https://www.googleapis.com
+  - https://api.dicebear.com

@@ -13,6 +13,7 @@ services:
       HOST: 0.0.0.0
       PORT: "4000"
       LOUIS_AUDIO_WORK_DIR: /data/audio
+      LOUIS_AGENT_DATA_DIR: /data/agent-access
       LOUIS_COOKIE_SECURE: "false"
       LOUIS_YOTO_CLIENT_ID: ""
       LOUIS_YOUTUBE_API_KEY: ""
@@ -20,6 +21,9 @@ services:
       - type: bind
         source: /DATA/AppData/$AppID/audio
         target: /data/audio
+      - type: bind
+        source: /DATA/AppData/$AppID/agent-access
+        target: /data/agent-access
     x-casaos:
       envs:
         - container: LOUIS_YOTO_CLIENT_ID
@@ -39,6 +43,9 @@ services:
         - container: /data/audio
           description:
             en_US: Audio cache and optional managed yt-dlp updates
+        - container: /data/agent-access
+          description:
+            en_US: Private agent account credentials
 x-casaos:
   id: com.stuartromanek.louis
   architectures:

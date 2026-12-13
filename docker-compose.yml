@@ -17,6 +17,7 @@ services:
       HOST: 0.0.0.0
       PORT: 4000
       LOUIS_AUDIO_WORK_DIR: /data/audio
+      LOUIS_AGENT_DATA_DIR: /data/agent-access
       # Image default is false (LAN HTTP). Set true behind HTTPS.
       LOUIS_COOKIE_SECURE: ${LOUIS_COOKIE_SECURE:-false}
       LOUIS_YOTO_CLIENT_ID: ${LOUIS_YOTO_CLIENT_ID:-}
@@ -26,6 +27,7 @@ services:
       LOUIS_YOTO_CLIENT_SECRET: ${LOUIS_YOTO_CLIENT_SECRET:-}
     volumes:
       - louis-audio:/data/audio
+      - louis-agent-access:/data/agent-access
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -36,3 +38,4 @@ services:
 
 volumes:
   louis-audio:
+  louis-agent-access:

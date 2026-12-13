@@ -1,3 +1,4 @@
+import { getAgentYotoAccessToken } from './agent-auth'
 import type { H3Event } from 'h3'
 import {
   clearYotoAuthCookies,
@@ -59,7 +60,7 @@ export function isYotoConnected(event: H3Event): boolean {
   if (session) {
     if (session.refreshToken) return true
     if (!session.accessToken) return false
-    return !(session.accessExpiresAt && Date.now() > session.accessExpiresAt)
+    return Boolean(session.accessExpiresAt && Date.now() < session.accessExpiresAt)
   }
   return Boolean(getRefreshTokenCookie(event) || getAccessTokenCookie(event))
 }
@@ -69,15 +70,17 @@ export function getYotoAuthScope(event: H3Event): string | undefined {
   return sessionScope || getScopeCookie(event) || undefined
 }
 
-export async function getYotoAccessToken(event: H3Event): Promise<string> {
+export async function getYotoAccessToken(event: H3Event, options?: { desktopAgent?: boolean }): Promise<string> {
+  const agentId = event.context.louisAgentAccountId as string | undefined
+  if (agentId && !options?.desktopAgent) return getAgentYotoAccessToken(event, agentId)
   const config = getYotoConfig(event)
   const session = readYotoDesktopSession()
   const decision = decideYotoAccess({
-    cookieAccess: getAccessTokenCookie(event) || '',
-    cookieRefresh: getRefreshTokenCookie(event) || '',
+    cookieAccess: options?.desktopAgent ? '' : getAccessTokenCookie(event) || '',
+    cookieRefresh: options?.desktopAgent ? '' : getRefreshTokenCookie(event) || '',
     sessionAccess: session?.accessToken || '',
     sessionRefresh: session?.refreshToken || '',
-    sessionExpired: Boolean(session?.accessExpiresAt && Date.now() > session.accessExpiresAt),
+    sessionExpired: Boolean(session && (!session.accessExpiresAt || Date.now() >= session.accessExpiresAt)),
     preferSession: Boolean(session),
   })
 
@@ -86,14 +89,25 @@ export async function getYotoAccessToken(event: H3Event): Promise<string> {
   if (decision.action === 'refresh') {
     try {
       const tokens = await refreshAccessTokenSingleFlight(config, decision.refreshToken)
-      persistRefreshedTokens(event, tokens, decision.refreshToken)
+      // A reconnect can replace the desktop account while a refresh is in flight.
+      const current = readYotoDesktopSession()
+      if (session && current?.refreshToken !== decision.refreshToken) {
+        if (current?.accessToken && current.accessExpiresAt > Date.now()) return current.accessToken
+        throw createError({ statusCode: 409, message: 'Yoto account changed during refresh. Try again.' })
+      }
+      persistRefreshedTokens(event, tokens, decision.refreshToken, options?.desktopAgent === true)
       return tokens.access_token
     }
     catch (err: unknown) {
       const e = err as { statusCode?: number }
       if (e.statusCode === 401) {
+        const current = readYotoDesktopSession()
+        if (session && current?.refreshToken !== decision.refreshToken) {
+          if (current?.accessToken && current.accessExpiresAt > Date.now()) return current.accessToken
+          throw createError({ statusCode: 409, message: 'Yoto account changed during refresh. Try again.' })
+        }
         clearYotoDesktopSession()
-        clearYotoAuthCookies(event)
+        if (!options?.desktopAgent) clearYotoAuthCookies(event)
         throw createError({
           statusCode: 401,
           statusMessage: 'Yoto session expired. Please reconnect.',
@@ -105,7 +119,7 @@ export async function getYotoAccessToken(event: H3Event): Promise<string> {
 
   if (decision.action === 'expired') {
     clearYotoDesktopSession()
-    clearYotoAuthCookies(event)
+    if (!options?.desktopAgent) clearYotoAuthCookies(event)
     throw createError({
       statusCode: 401,
       statusMessage: 'Yoto session expired. Please reconnect.',
@@ -122,13 +136,12 @@ function persistRefreshedTokens(
   event: H3Event,
   tokens: YotoTokenResponse,
   previousRefreshToken: string,
+  skipCookies = false,
 ) {
-  setAccessTokenCookie(event, tokens.access_token, tokens.expires_in)
-  if (tokens.refresh_token) {
-    setRefreshTokenCookie(event, tokens.refresh_token)
-  }
-  if (tokens.scope) {
-    setScopeCookie(event, tokens.scope)
+  if (!skipCookies) {
+    setAccessTokenCookie(event, tokens.access_token, tokens.expires_in)
+    if (tokens.refresh_token) setRefreshTokenCookie(event, tokens.refresh_token)
+    if (tokens.scope) setScopeCookie(event, tokens.scope)
   }
 
   if (!isDesktopAuthMode()) return

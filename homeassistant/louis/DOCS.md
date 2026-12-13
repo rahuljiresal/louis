@@ -22,7 +22,7 @@ Louis as a Supervisor add-on: same app as Docker/GHCR, configured via **Options*
 | **ytdlp_cookies_file** | Optional path *inside the container* to a Netscape `cookies.txt` (only if you mount/copy one under `/data`) |
 | **audio_cache_max_age_ms** / **audio_cache_max_bytes** | Optional audio cache limits (passed through as `LOUIS_AUDIO_*`) |
 
-Audio cache and jobs persist under the add-on data volume at `/data/audio`.
+Audio cache and jobs persist under the add-on data volume at `/data/audio`. Agent-access credentials persist separately under `/data/agent-access`.
 
 ## Yoto redirect URI
 
