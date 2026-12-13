@@ -26,17 +26,6 @@ const SOURCE_LABELS: Record<TrackSource, string> = {
   unknown: 'Unknown',
 }
 
-function youtubeProviderForUrl(value: string): PlaylistTrack['youtubeProvider'] {
-  try {
-    return new URL(value.trim()).hostname.toLowerCase() === 'music.youtube.com'
-      ? 'youtube-music'
-      : 'youtube'
-  }
-  catch {
-    return 'youtube'
-  }
-}
-
 export function yotoTrackId(chapterKey: string, trackKey: string): string {
   return `yoto:${chapterKey}:${trackKey}`
 }
