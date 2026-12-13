@@ -1,7 +1,7 @@
 import type { ProvenanceTrackEntry, YotoCardsManifest } from './types.ts'
 import { YOTO_CARDS_CONTENT_VERSION } from './types.ts'
-import { isValidTrackSplit } from './splitTrack.ts'
 import { isSearchProvider } from '../searchProviders.ts'
+import { isValidTrackSplit } from './splitTrack.ts'
 
 interface NotePayload {
   yotoCards?: {
@@ -45,7 +45,7 @@ export function parseProvenance(
   return {
     version: yotoCards.version,
     ...(typeof yotoCards.trackCount === 'number'
-      && Number.isInteger(yotoCards.trackCount) && yotoCards.trackCount >= tracks.length
+      && Number.isSafeInteger(yotoCards.trackCount) && yotoCards.trackCount >= tracks.length
       ? { trackCount: yotoCards.trackCount }
       : {}),
     tracks,
