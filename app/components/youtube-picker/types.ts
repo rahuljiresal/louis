@@ -20,6 +20,7 @@ export interface YoutubeVideo {
 export type YoutubeVideoSummary = Omit<YoutubeVideo, 'description'> & {
   /** Stable row id when the same video can appear more than once (playlist items). */
   resultKey?: string
+  youtubeProvider?: SearchProvider
 }
 
 export interface YoutubeSearchResponse {

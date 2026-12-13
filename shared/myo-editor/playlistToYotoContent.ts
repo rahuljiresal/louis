@@ -110,6 +110,11 @@ export function playlistToYotoContent(
         youtubeId: action.youtubeId,
         youtubeProvider: playlistTrack.youtubeProvider,
         split: playlistTrack.split ?? action.split,
+        sourceDurationSeconds: playlistTrack.sourceDurationSeconds
+          ?? playlistTrack.split?.sourceDurationSeconds
+          ?? action.split?.sourceDurationSeconds
+          ?? (playlistTrack.split || action.split ? undefined : playlistTrack.duration),
+        trim: playlistTrack.trim,
       })
     }
     else if (action.kind === 'reuse-yoto' || action.kind === 'passthrough-stream') {
@@ -130,6 +135,8 @@ export function playlistToYotoContent(
           youtubeId: playlistTrack.youtubeId,
           youtubeProvider: playlistTrack.youtubeProvider,
           split: playlistTrack.split,
+          sourceDurationSeconds: playlistTrack.sourceDurationSeconds,
+          trim: playlistTrack.trim,
         })
       }
     }

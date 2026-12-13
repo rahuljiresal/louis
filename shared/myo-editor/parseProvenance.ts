@@ -1,7 +1,7 @@
-import type { ProvenanceTrackEntry, TrackSplit, YotoCardsManifest } from './types.ts'
+import type { ProvenanceTrackEntry, YotoCardsManifest } from './types.ts'
 import { YOTO_CARDS_CONTENT_VERSION } from './types.ts'
-import { isValidTrackSplit } from './splitTrack.ts'
 import { isSearchProvider } from '../searchProviders.ts'
+import { isValidTrackSplit } from './splitTrack.ts'
 
 interface NotePayload {
   yotoCards?: {
@@ -44,7 +44,8 @@ export function parseProvenance(
 
   return {
     version: yotoCards.version,
-    ...(Number.isSafeInteger(yotoCards.trackCount) && yotoCards.trackCount! >= tracks.length
+    ...(typeof yotoCards.trackCount === 'number'
+      && Number.isSafeInteger(yotoCards.trackCount) && yotoCards.trackCount >= tracks.length
       ? { trackCount: yotoCards.trackCount }
       : {}),
     tracks,
@@ -63,16 +64,28 @@ function isValidProvenanceEntry(entry: unknown): entry is ProvenanceTrackEntry {
 }
 
 function normalizeProvenanceEntry(entry: ProvenanceTrackEntry): ProvenanceTrackEntry {
-  if (!isSearchProvider(entry.youtubeProvider)) {
-    const { youtubeProvider: _ignored, ...rest } = entry
-    entry = rest
-  }
   const split = isValidTrackSplit(entry.split) ? entry.split : undefined
-  if (!split) {
-    const { split: _ignored, ...rest } = entry
-    return rest
+  const duration = entry.sourceDurationSeconds ?? split?.sourceDurationSeconds
+  const sourceDurationSeconds = typeof duration === 'number' && Number.isFinite(duration) && duration > 0
+    ? duration
+    : undefined
+  const result: ProvenanceTrackEntry = {
+    chapterKey: entry.chapterKey,
+    trackKey: entry.trackKey,
+    youtubeId: entry.youtubeId,
+    title: entry.title,
   }
-  return { ...entry, split }
+  if (isSearchProvider(entry.youtubeProvider)) result.youtubeProvider = entry.youtubeProvider
+  if (split) result.split = { ...split }
+  if (sourceDurationSeconds) result.sourceDurationSeconds = sourceDurationSeconds
+  const trim = entry.trim
+  if (trim && sourceDurationSeconds
+    && Number.isFinite(trim.startSeconds) && Number.isFinite(trim.endSeconds)
+    && trim.startSeconds >= 0 && trim.endSeconds > trim.startSeconds
+    && trim.endSeconds <= sourceDurationSeconds) {
+    result.trim = { startSeconds: trim.startSeconds, endSeconds: trim.endSeconds }
+  }
+  return result
 }
 
 export function manifestLookupKey(chapterKey: string, trackKey: string): string {
@@ -108,35 +121,14 @@ export function buildManifestLookupForCard(
 }
 
 export function buildProvenance(
-  tracks: Array<{
-    chapterKey: string
-    trackKey: string
-    title: string
-    youtubeId: string
-    youtubeProvider?: ProvenanceTrackEntry['youtubeProvider']
-    split?: TrackSplit
-  }>,
+  tracks: ProvenanceTrackEntry[],
   trackCount?: number,
 ): { note: string; contentVersion: string } {
   const payload = {
     yotoCards: {
       version: 1,
       ...(trackCount !== undefined ? { trackCount } : {}),
-      tracks: tracks.map((track) => {
-        const entry: ProvenanceTrackEntry = {
-          chapterKey: track.chapterKey,
-          trackKey: track.trackKey,
-          youtubeId: track.youtubeId,
-          title: track.title,
-        }
-        if (track.split && isValidTrackSplit(track.split)) {
-          entry.split = track.split
-        }
-        if (isSearchProvider(track.youtubeProvider)) {
-          entry.youtubeProvider = track.youtubeProvider
-        }
-        return entry
-      }),
+      tracks: tracks.map(normalizeProvenanceEntry),
     },
   }
 
