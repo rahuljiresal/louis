@@ -95,6 +95,8 @@ export interface PlaylistTrack {
   chapterKey?: string
   trackKey?: string
   duration?: number
+  /** Full YouTube source length, independent of the uploaded/cut audio duration. */
+  sourceDurationSeconds?: number
   /** Parent chapter icon from the loaded card (preserved on save). */
   chapterDisplay?: { icon16x16: string | null }
   /** Cached Yoto fields for reuse on save (avoids ambiguous lookups). */
@@ -117,10 +119,14 @@ export interface ProvenanceTrackEntry {
   title: string
   youtubeProvider?: SearchProvider
   split?: TrackSplit
+  sourceDurationSeconds?: number
+  trim?: PlaylistTrack['trim']
 }
 
 export interface YotoCardsManifest {
   version: number
+  /** Includes non-YouTube tracks, which have no provenance entry. */
+  trackCount?: number
   tracks: ProvenanceTrackEntry[]
 }
 
