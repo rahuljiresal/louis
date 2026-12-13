@@ -1,5 +1,6 @@
 import type { ProvenanceTrackEntry, YotoCardsManifest } from './types.ts'
 import { YOTO_CARDS_CONTENT_VERSION } from './types.ts'
+import { isSearchProvider } from '../searchProviders.ts'
 import { isValidTrackSplit } from './splitTrack.ts'
 
 interface NotePayload {
@@ -74,6 +75,7 @@ function normalizeProvenanceEntry(entry: ProvenanceTrackEntry): ProvenanceTrackE
     youtubeId: entry.youtubeId,
     title: entry.title,
   }
+  if (isSearchProvider(entry.youtubeProvider)) result.youtubeProvider = entry.youtubeProvider
   if (split) result.split = { ...split }
   if (sourceDurationSeconds) result.sourceDurationSeconds = sourceDurationSeconds
   const trim = entry.trim

@@ -11,6 +11,7 @@ import { sanitizeSplitGrouping } from './splitTrack.ts'
 type ClassifiedTrack = YotoTrackDetail & {
   source: TrackSource
   youtubeId?: string
+  youtubeProvider?: PlaylistTrack['youtubeProvider']
   split?: PlaylistTrack['split']
   trim?: PlaylistTrack['trim']
   sourceDurationSeconds?: number
@@ -22,6 +23,17 @@ const SOURCE_LABELS: Record<TrackSource, string> = {
   'yoto-upload': 'Yoto upload',
   stream: 'Stream',
   unknown: 'Unknown',
+}
+
+function youtubeProviderForUrl(value: string): PlaylistTrack['youtubeProvider'] {
+  try {
+    return new URL(value.trim()).hostname.toLowerCase() === 'music.youtube.com'
+      ? 'youtube-music'
+      : 'youtube'
+  }
+  catch {
+    return 'youtube'
+  }
 }
 
 export function yotoTrackId(chapterKey: string, trackKey: string): string {
@@ -38,6 +50,7 @@ function classifyTrack(
       ...track,
       source: 'app-youtube',
       youtubeId: manifestEntry.youtubeId,
+      youtubeProvider: manifestEntry.youtubeProvider,
       title: manifestEntry.title || track.title,
       split: manifestEntry.split,
       trim: manifestEntry.trim,
@@ -51,6 +64,7 @@ function classifyTrack(
       ...track,
       source: 'youtube-url',
       youtubeId,
+      youtubeProvider: youtubeProviderForUrl(track.trackUrl),
     }
   }
 
@@ -83,13 +97,16 @@ function buildSubtitle(
   source: TrackSource,
   duration: number,
   channel?: string,
+  youtubeProvider?: PlaylistTrack['youtubeProvider'],
 ): string {
   const parts: string[] = []
   if (channel) {
     parts.push(channel)
   }
   else {
-    parts.push(SOURCE_LABELS[source])
+    parts.push((source === 'app-youtube' || source === 'youtube-url') && youtubeProvider === 'youtube-music'
+      ? 'YouTube Music'
+      : (source === 'youtube-url' ? 'YouTube' : SOURCE_LABELS[source]))
   }
   const durationLabel = formatDurationMinutes(duration)
   if (durationLabel) {
@@ -108,6 +125,7 @@ function classifiedTrackToPlaylistTrack(
     thumbnailUrl: '',
     source: track.source,
     youtubeId: track.youtubeId,
+    youtubeProvider: track.youtubeProvider,
     chapterKey: track.chapterKey,
     trackKey: track.trackKey,
     duration: track.duration || undefined,
@@ -138,7 +156,7 @@ function classifiedTrackToPlaylistTrack(
       ...base,
       id: rowId,
       title: track.title,
-      subtitle: buildSubtitle(track.source, track.duration),
+      subtitle: buildSubtitle(track.source, track.duration, undefined, track.youtubeProvider),
     })
   }
 
@@ -149,7 +167,7 @@ function classifiedTrackToPlaylistTrack(
       trackKey: track.trackKey,
       id: yotoTrackId(track.chapterKey, track.trackKey),
     }),
-    subtitle: buildSubtitle(track.source, track.duration),
+    subtitle: buildSubtitle(track.source, track.duration, undefined, track.youtubeProvider),
   })
 }
 

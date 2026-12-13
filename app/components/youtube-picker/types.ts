@@ -1,3 +1,5 @@
+import type { SearchProvider } from '#shared/searchProviders'
+
 export interface YoutubeVideo {
   id: string
   title: string
@@ -8,6 +10,8 @@ export interface YoutubeVideo {
   duration?: string
   /** Parsed duration in seconds when known. */
   durationSeconds?: number
+  artist?: string
+  album?: string
   description?: string
 }
 
@@ -15,6 +19,7 @@ export interface YoutubeVideo {
 export type YoutubeVideoSummary = Omit<YoutubeVideo, 'description'> & {
   /** Stable row id when the same video can appear more than once (playlist items). */
   resultKey?: string
+  youtubeProvider?: SearchProvider
 }
 
 export interface YoutubeSearchResponse {

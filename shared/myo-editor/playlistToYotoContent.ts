@@ -108,6 +108,7 @@ export function playlistToYotoContent(
         trackKey: TRACK_KEY,
         title: playlistTrack.title,
         youtubeId: action.youtubeId,
+        youtubeProvider: playlistTrack.youtubeProvider,
         split: playlistTrack.split ?? action.split,
         sourceDurationSeconds: playlistTrack.sourceDurationSeconds
           ?? playlistTrack.split?.sourceDurationSeconds
@@ -132,6 +133,7 @@ export function playlistToYotoContent(
           trackKey: TRACK_KEY,
           title: playlistTrack.title,
           youtubeId: playlistTrack.youtubeId,
+          youtubeProvider: playlistTrack.youtubeProvider,
           split: playlistTrack.split,
           sourceDurationSeconds: playlistTrack.sourceDurationSeconds,
           trim: playlistTrack.trim,

@@ -14,10 +14,11 @@ export function pickerVideoToPlaylistTracks(video: YoutubeVideoSummary): Playlis
   const source: PlaylistTrack = {
     id: video.id,
     title,
-    subtitle: video.channelTitle,
+    subtitle: video.artist || video.channelTitle,
     thumbnailUrl: video.thumbnailUrl,
     source: 'app-youtube',
     youtubeId: video.id,
+    youtubeProvider: video.youtubeProvider,
     duration,
   }
   if (!duration) return [source]
