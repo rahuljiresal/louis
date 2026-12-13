@@ -27,6 +27,17 @@ describe('buildManifestLookupForCard', () => {
     const lookup = buildManifestLookupForCard(manifest, 1)
     assert.equal(lookup.size, 0)
   })
+
+  it('applies partial provenance when the saved total matches and rejects it after rows are removed', () => {
+    const provenance = buildProvenance([
+      { chapterKey: '02', trackKey: '01', title: 'Music', youtubeId: 'aaa', youtubeProvider: 'youtube-music' },
+    ], 2)
+    const manifest = parseProvenance(provenance.note, provenance.contentVersion)
+    assert.equal(manifest?.trackCount, 2)
+    assert.equal(buildManifestLookupForCard(manifest, 2).get('02:01')?.youtubeProvider, 'youtube-music')
+    assert.equal(buildManifestLookupForCard(manifest, 1).size, 0)
+    assert.equal(buildManifestLookupForCard(manifest, 3).size, 0)
+  })
 })
 
 describe('playlistToYotoContent provenance', () => {
@@ -48,6 +59,7 @@ describe('playlistToYotoContent provenance', () => {
         thumbnailUrl: '',
         source: 'app-youtube',
         youtubeId: 'kept',
+        youtubeProvider: 'youtube-music',
         chapterKey: '02',
         trackKey: '01',
         yotoReuse: reuse,
@@ -71,6 +83,7 @@ describe('playlistToYotoContent provenance', () => {
     assert.equal(manifest?.tracks[0]?.chapterKey, '01')
     assert.equal(manifest?.tracks[0]?.youtubeId, 'kept')
     assert.equal(manifest?.tracks[0]?.title, 'Kept second')
+    assert.equal(manifest?.tracks[0]?.youtubeProvider, 'youtube-music')
   })
 
   it('round-trips split provenance on extract', () => {
@@ -89,6 +102,7 @@ describe('playlistToYotoContent provenance', () => {
         thumbnailUrl: '',
         source: 'app-youtube',
         youtubeId: 'long',
+        youtubeProvider: 'youtube-music',
         duration: 1800,
         split,
       },
@@ -105,6 +119,7 @@ describe('playlistToYotoContent provenance', () => {
     const built = playlistToYotoContent('Card', playlist, plan, uploaded)
     const manifest = parseProvenance(built.note, built.contentVersion)
     assert.equal(manifest?.tracks[0]?.youtubeId, 'long')
+    assert.equal(manifest?.tracks[0]?.youtubeProvider, 'youtube-music')
     assert.deepEqual(manifest?.tracks[0]?.split, split)
   })
 

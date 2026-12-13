@@ -12,6 +12,7 @@ export interface YoutubeVideo {
   durationSeconds?: number
   artist?: string
   album?: string
+  youtubeProvider?: SearchProvider
   description?: string
 }
 

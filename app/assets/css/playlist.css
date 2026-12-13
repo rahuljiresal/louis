@@ -179,7 +179,8 @@
   cursor: not-allowed;
 }
 
-.playlist-trim {
+.playlist-trim,
+.playlist-source-link {
   box-sizing: border-box;
   flex-shrink: 0;
   display: inline-flex;
@@ -205,14 +206,32 @@
   background: var(--color-maru-yellow);
 }
 
-.playlist-trim:hover:not(:disabled) {
+.playlist-source-link {
+  padding: 4px;
+}
+
+.playlist-source-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.playlist-source-link:focus-visible {
+  outline: 3px solid var(--color-maru-blue);
+  outline-offset: 4px;
+}
+
+.playlist-trim:hover:not(:disabled),
+.playlist-source-link:hover {
   scale: 1.08;
   translate: 0 -2px;
   background: var(--color-maru-blue-light);
   box-shadow: 4px 5px 0 var(--color-maru-black);
 }
 
-.playlist-trim:active:not(:disabled) {
+.playlist-trim:active:not(:disabled),
+.playlist-source-link:active {
   scale: 0.96;
   translate: 0 1px;
   box-shadow: 1px 1px 0 var(--color-maru-black);
@@ -226,14 +245,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .playlist-remove,
-  .playlist-trim {
+  .playlist-trim,
+  .playlist-source-link {
     transition: background-color 0.15s ease-out;
   }
 
   .playlist-remove:hover:not(:disabled),
   .playlist-remove:active:not(:disabled),
   .playlist-trim:hover:not(:disabled),
-  .playlist-trim:active:not(:disabled) {
+  .playlist-trim:active:not(:disabled),
+  .playlist-source-link:hover,
+  .playlist-source-link:active {
     scale: none;
     translate: none;
   }

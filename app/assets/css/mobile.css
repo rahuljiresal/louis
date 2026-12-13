@@ -1426,7 +1426,8 @@
     gap: 0.28rem;
   }
 
-  .mobile-card-track-group__header .playlist-trim {
+  .mobile-card-track-group__header .playlist-trim,
+  .mobile-card-track-group__header .playlist-source-link {
     width: 32px;
     height: 32px;
   }

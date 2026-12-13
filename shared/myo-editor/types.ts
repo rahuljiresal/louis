@@ -90,7 +90,7 @@ export interface PlaylistTrack {
   thumbnailUrl: string
   source: TrackSource
   youtubeId?: string
-  /** Original service used to find the track; older rows default to YouTube. */
+  /** Original YouTube service; absent on older tracks (defaults to YouTube). */
   youtubeProvider?: SearchProvider
   chapterKey?: string
   trackKey?: string
@@ -125,7 +125,7 @@ export interface ProvenanceTrackEntry {
 
 export interface YotoCardsManifest {
   version: number
-  /** Includes non-YouTube tracks, which have no provenance entry. */
+  /** All saved card rows, including rows without YouTube provenance. */
   trackCount?: number
   tracks: ProvenanceTrackEntry[]
 }
